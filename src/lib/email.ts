@@ -3,16 +3,8 @@ import type { QuoteFormValues } from "@/lib/validation";
 export async function sendQuoteEmail(data: QuoteFormValues): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.QUOTE_EMAIL_TO;
-  const from =
-    process.env.QUOTE_EMAIL_FROM ?? "onboarding@resend.dev";
-
-  if (!apiKey || !to) {
-    console.warn(
-      "[quote] Email not configured (RESEND_API_KEY or QUOTE_EMAIL_TO missing). Lead logged only."
-    );
-    console.info("[quote] Lead:", JSON.stringify(data, null, 2));
-    return false;
-  }
+  const from = process.env.QUOTE_EMAIL_FROM;
+  if (!apiKey || !to || !from) return false;
 
   const html = `
     <h2>New Quote Request</h2>
@@ -48,8 +40,7 @@ export async function sendQuoteEmail(data: QuoteFormValues): Promise<boolean> {
   });
 
   if (!response.ok) {
-    const text = await response.text();
-    console.error("[quote] Resend error:", text);
+    console.error("[quote] Delivery failed", response.status);
     return false;
   }
 
