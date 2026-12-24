@@ -73,7 +73,7 @@ export function QuickQuoteModal({ locale, content }: QuickQuoteModalProps) {
           ...data,
           email: "quick-quote@placeholder.local",
           eventType: "Quick date check",
-          venue: "—",
+          venue: locale === "pt" ? "Não informado" : "Not provided",
           indoorOutdoor: "—",
           description: "Quick date availability check from modal.",
           contactMethod: "Phone call",
