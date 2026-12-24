@@ -39,11 +39,19 @@ export async function POST(request: Request) {
 
     recentSubmissions.set(rateKey, now);
 
-    await sendQuoteEmail(data);
+    const delivered = await sendQuoteEmail(data);
+    if (!delivered) {
+      return NextResponse.json(
+        { error: data.locale === "pt"
+          ? "Não foi possível enviar o pedido. Entre em contato pelo WhatsApp."
+          : "We couldn't deliver your request. Please contact us on WhatsApp." },
+        { status: 503 }
+      );
+    }
 
     return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("[api/quote]", error);
+  } catch {
+    console.error("[api/quote] Submission failed");
     return NextResponse.json(
       { error: "Unable to process your request. Please try WhatsApp." },
       { status: 500 }
